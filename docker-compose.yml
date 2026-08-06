@@ -1,0 +1,45 @@
+# Levanta base de datos y API con un solo comando:
+#   docker compose up -d --build
+
+services:
+  db:
+    image: mysql:8.4
+    container_name: biotrace-db
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD}
+      MYSQL_DATABASE: ${DB_NAME}
+    ports:
+      - "3306:3306"
+    volumes:
+      - biotrace-data:/var/lib/mysql
+    healthcheck:
+      # Comprueba que MySQL acepta conexiones de verdad, no solo que
+      # el contenedor esté arriba: tarda unos segundos en estar listo.
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-p${DB_PASSWORD}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  api:
+    build: .
+    container_name: biotrace-api
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    environment:
+      # 'db' es el NOMBRE DEL SERVICIO de arriba: así lo resuelve
+      # la red interna de Docker. Desde tu Windows sería localhost.
+      DB_HOST: db
+      DB_NAME: ${DB_NAME}
+      DB_USER: ${DB_USER}
+      DB_PASSWORD: ${DB_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET}
+      JWT_EXPIRATION: ${JWT_EXPIRATION}
+    depends_on:
+      db:
+        # Espera al healthcheck, no solo a que arranque el contenedor
+        condition: service_healthy
+
+volumes:
+  biotrace-data:
