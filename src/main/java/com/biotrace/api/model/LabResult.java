@@ -45,8 +45,10 @@ public class LabResult {
     private TestType testType;
 
     // El valor medido. BigDecimal por precisión: en clínica el redondeo importa
+    // 'value' es palabra reservada en H2 (y en otros dialectos).
+    // Renombrar la columna evita depender del motor de base de datos.
     @NotNull
-    @Column(nullable = false, precision = 10, scale = 3)
+    @Column(name = "result_value", nullable = false, precision = 10, scale = 3)
     private BigDecimal value;
 
     // Cuándo se obtuvo el resultado
