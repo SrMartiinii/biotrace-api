@@ -138,3 +138,9 @@ Backend funcional. Pendiente: frontend en React.
 
 En `postman/` hay una colección lista para importar. Ejecuta primero
 `Login` — guarda el token automáticamente para el resto de peticiones.
+
+# BioTrace
+
+![CI](https://github.com/SrMartiinii/biotrace-api/actions/workflows/ci.yml/badge.svg)
+
+Sistema de detección automática de valores críticos en resultados de laboratorio.
