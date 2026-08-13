@@ -133,3 +133,8 @@ umbrales críticos definidos.
 ## Estado
 
 Backend funcional. Pendiente: frontend en React.
+
+### Probar la API
+
+En `postman/` hay una colección lista para importar. Ejecuta primero
+`Login` — guarda el token automáticamente para el resto de peticiones.
