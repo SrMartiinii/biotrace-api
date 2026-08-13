@@ -7,16 +7,18 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 public interface AlertRepository extends JpaRepository<Alert, Long> {
 
-    // @EntityGraph le dice a JPA que cargue estas relaciones en la MISMA
-    // consulta (con JOIN), en vez de dejarlas lazy. Dos motivos:
-    //  1. Evita el LazyInitializationException al mapear a DTO fuera de la transacción
-    //  2. Evita el problema N+1: sin esto, cada alerta lanzaría 3 consultas extra
     @EntityGraph(attributePaths = {"labResult", "labResult.testType", "labResult.patient"})
     List<Alert> findByStatusOrderBySeverityDescCreatedAtAsc(AlertStatus status);
+
+    // findById heredado deja las relaciones lazy; esta versión las trae
+    // en la misma consulta para poder mapear a DTO fuera de la transacción.
+    @EntityGraph(attributePaths = {"labResult", "labResult.testType", "labResult.patient"})
+    Optional<Alert> findWithDetailsById(Long id);
 
     long countByStatus(AlertStatus status);
 }

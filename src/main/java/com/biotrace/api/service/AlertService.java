@@ -99,7 +99,7 @@ public class AlertService {
      */
     @Transactional
     public Alert review(Long alertId, AlertStatus newStatus) {
-        Alert alert = alertRepository.findById(alertId)
+        Alert alert = alertRepository.findWithDetailsById(alertId)
                 .orElseThrow(() -> new IllegalArgumentException("Alerta no encontrada: " + alertId));
 
         alert.setStatus(newStatus);

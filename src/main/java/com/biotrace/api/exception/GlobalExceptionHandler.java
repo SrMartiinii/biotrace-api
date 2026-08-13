@@ -50,4 +50,23 @@ public class GlobalExceptionHandler {
         body.put("errors", errors);
         return ResponseEntity.badRequest().body(body);
     }
+    /**
+     * Red de seguridad: cualquier excepción no contemplada arriba.
+     *
+     * Sin este handler, la excepción llega a Tomcat, que reenvía a /error.
+     * Ese reenvío vuelve a pasar por la cadena de seguridad y, al ser
+     * sesión STATELESS, llega sin autenticar: el resultado es un 401
+     * engañoso en lugar del 500 real.
+     */
+    @ExceptionHandler(Exception.class)
+    public ResponseEntity<Map<String, Object>> handleUnexpected(Exception ex) {
+        Map<String, Object> body = new HashMap<>();
+        body.put("timestamp", LocalDateTime.now());
+        body.put("status", HttpStatus.INTERNAL_SERVER_ERROR.value());
+        body.put("message", "Error interno del servidor");
+        // El detalle solo al log, nunca al cliente: un stacktrace expone
+        // estructura interna que puede servir a un atacante
+        body.put("error", ex.getClass().getSimpleName());
+        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(body);
+    }
 }
