@@ -261,9 +261,6 @@
     {
       "name": "Alertas pendientes",
       "request": {
-        "auth": {
-          "type": "noauth"
-        },
         "method": "GET",
         "header": [],
         "url": {
@@ -310,7 +307,18 @@
       "name": "Quién soy",
       "request": {
         "method": "GET",
-        "header": []
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/auth/me",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "auth",
+            "me"
+          ]
+        }
       },
       "response": []
     },
@@ -318,7 +326,18 @@
       "name": "Alertas revisadas",
       "request": {
         "method": "GET",
-        "header": []
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/alerts/reviewed",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "alerts",
+            "reviewed"
+          ]
+        }
       },
       "response": []
     }
@@ -357,10 +376,10 @@
       }
     }
   ],
-  "variable": [
+"variable": [
     {
       "key": "baseUrl",
-      "value": ""
+      "value": "http://localhost:8080"
     },
     {
       "key": "token",
