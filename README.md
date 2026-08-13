@@ -1,5 +1,7 @@
 # BioTrace
 
+![CI](https://github.com/SrMartiinii/biotrace-api/actions/workflows/ci.yml/badge.svg)
+
 Sistema de detección automática de valores críticos en resultados de laboratorio.
 
 ## El problema
@@ -9,8 +11,8 @@ Pero algunos pueden estar tan fuera de rango que suponen un riesgo vital —un p
 disparado puede provocar una arritmia mortal en cuestión de horas.
 
 Esos resultados llegan mezclados con cientos de analíticas más. Alguien tiene que
-detectar que ese valor concreto, de ese paciente concreto, es urgente. Si nadie lo
-ve a tiempo, se pierde tiempo que a veces no hay.
+detectar que ese valor concreto, de ese paciente concreto, es urgente. Si nadie lo ve
+a tiempo, se pierde tiempo que a veces no hay.
 
 BioTrace revisa cada resultado automáticamente contra los rangos configurados para
 esa prueba y genera una alerta cuando corresponde, clasificada por gravedad. El
@@ -21,27 +23,35 @@ personal ve directamente qué está pendiente de revisar y qué ya se ha atendid
 - Java 21 · Spring Boot 4.1
 - Spring Data JPA · Hibernate · MySQL 8.4
 - Spring Security 7 · JWT (jjwt)
-- JUnit 5 · Mockito · AssertJ
-- Maven · Docker
+- JUnit 5 · Mockito · AssertJ · H2 (tests)
+- Maven · Docker · GitHub Actions
 
 ## Puesta en marcha
 
-Requisitos: Java 21 y Docker.
+Requisitos: Docker.
 
 ```bash
-# 1. Levanta la base de datos
 docker compose up -d
+```
 
-# 2. Arranca la aplicación
+Levanta la base de datos y la aplicación. La API queda en `http://localhost:8080`.
+
+Para desarrollar sin contenedor, con Java 21 instalado:
+
+```bash
+docker compose up -d db
 ./mvnw spring-boot:run
 ```
 
-La API queda en `http://localhost:8080`.
+### Probar la API
+
+En `postman/` hay una colección lista para importar. Ejecuta primero `Login` —
+guarda el token automáticamente para el resto de peticiones.
 
 ### Configuración
 
 Las credenciales se leen de variables de entorno, con valores por defecto para
-desarrollo local:
+desarrollo local. Copia `.env.example` a `.env` y ajusta los valores:
 
 | Variable | Por defecto | Descripción |
 |---|---|---|
@@ -63,13 +73,13 @@ En producción, `JWT_SECRET` y `DB_PASSWORD` deben definirse siempre por entorno
 - **Alert** — aviso generado cuando un resultado cae fuera de rango
 - **User** — usuario del sistema, con rol `STAFF` o `ADMIN`
 
-Los rangos viven en base de datos, no en el código: cada laboratorio puede
-ajustar sus propios criterios sin recompilar.
+Los rangos viven en base de datos, no en el código: cada laboratorio puede ajustar
+sus propios criterios sin recompilar.
 
 ## Lógica de detección
 
-Al registrar un resultado, el sistema compara su valor con los rangos de su tipo
-de prueba y asigna una gravedad:
+Al registrar un resultado, el sistema compara su valor con los rangos de su tipo de
+prueba y asigna una gravedad:
 
 | Condición | Gravedad |
 |---|---|
@@ -123,24 +133,16 @@ Todas las rutas requieren un token JWT salvo `/api/auth/**`.
 ## Tests
 
 ```bash
-./mvnw test
+./mvnw verify
 ```
 
-La cobertura se centra en `AlertService`, donde vive la decisión clínica: casos
-normales, cada nivel de gravedad, valores límite exactos del rango y pruebas sin
-umbrales críticos definidos.
+Los tests unitarios se centran en `AlertService`, donde vive la decisión clínica:
+casos normales, cada nivel de gravedad, valores límite exactos del rango y pruebas
+sin umbrales críticos definidos. La carga del contexto se verifica contra H2 en
+memoria, sin necesidad de MySQL.
+
+Cada push a `main` ejecuta el pipeline de CI con estos mismos tests.
 
 ## Estado
 
 Backend funcional. Pendiente: frontend en React.
-
-### Probar la API
-
-En `postman/` hay una colección lista para importar. Ejecuta primero
-`Login` — guarda el token automáticamente para el resto de peticiones.
-
-# BioTrace
-
-![CI](https://github.com/SrMartiinii/biotrace-api/actions/workflows/ci.yml/badge.svg)
-
-Sistema de detección automática de valores críticos en resultados de laboratorio.
