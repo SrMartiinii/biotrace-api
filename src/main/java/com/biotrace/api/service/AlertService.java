@@ -95,6 +95,14 @@ public class AlertService {
     }
 
     /**
+     * Alertas ya gestionadas (revisadas o descartadas), las más recientes primero.
+     */
+    @Transactional(readOnly = true)
+    public List<Alert> findReviewed() {
+        return alertRepository.findByStatusNotOrderByReviewedAtDesc(AlertStatus.PENDING);
+    }
+
+    /**
      * Marca una alerta como atendida por el personal.
      */
     @Transactional

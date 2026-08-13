@@ -2,7 +2,9 @@
   "info": {
     "_postman_id": "443b64d8-2016-4829-9a95-0de98a4cf85e",
     "name": "BioTrace API",
-    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "45136975",
+    "_collection_link": "https://go.postman.co/collection/45136975-443b64d8-2016-4829-9a95-0de98a4cf85e?source=collection_link"
   },
   "item": [
     {
@@ -15,7 +17,7 @@
         "header": [],
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"username\": \"mmartin\",\n  \"password\": \"biotrace2026\",\n  \"fullName\": \"Miguel Ángel Martín\",\n  \"role\": \"ADMIN\"\n}",
+          "raw": "{\r\n  \"username\": \"mmartin\",\r\n  \"password\": \"biotrace2026\",\r\n  \"fullName\": \"Miguel Ángel Martín\",\r\n  \"role\": \"ADMIN\"\r\n}",
           "options": {
             "raw": {
               "language": "json"
@@ -24,8 +26,14 @@
         },
         "url": {
           "raw": "{{baseUrl}}/api/auth/register",
-          "host": ["{{baseUrl}}"],
-          "path": ["api", "auth", "register"]
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "auth",
+            "register"
+          ]
         }
       },
       "response": []
@@ -39,7 +47,9 @@
             "exec": [
               "pm.collectionVariables.set(\"token\", pm.response.json().token);"
             ],
-            "type": "text/javascript"
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
           }
         }
       ],
@@ -51,7 +61,7 @@
         "header": [],
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"username\": \"mmartin\",\n  \"password\": \"biotrace2026\"\n}",
+          "raw": "{\r\n  \"username\": \"mmartin\",\r\n  \"password\": \"biotrace2026\"\r\n}",
           "options": {
             "raw": {
               "language": "json"
@@ -60,8 +70,14 @@
         },
         "url": {
           "raw": "{{baseUrl}}/api/auth/login",
-          "host": ["{{baseUrl}}"],
-          "path": ["api", "auth", "login"]
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "auth",
+            "login"
+          ]
         }
       },
       "response": []
@@ -73,7 +89,7 @@
         "header": [],
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"code\": \"K\",\n  \"name\": \"Potasio sérico\",\n  \"unit\": \"mmol/L\",\n  \"referenceMin\": 3.5,\n  \"referenceMax\": 5.1,\n  \"criticalMin\": 2.5,\n  \"criticalMax\": 6.5\n}",
+          "raw": "{\r\n  \"code\": \"K\",\r\n  \"name\": \"Potasio sérico\",\r\n  \"unit\": \"mmol/L\",\r\n  \"referenceMin\": 3.5,\r\n  \"referenceMax\": 5.1,\r\n  \"criticalMin\": 2.5,\r\n  \"criticalMax\": 6.5\r\n}",
           "options": {
             "raw": {
               "language": "json"
@@ -82,8 +98,13 @@
         },
         "url": {
           "raw": "{{baseUrl}}/api/test-types",
-          "host": ["{{baseUrl}}"],
-          "path": ["api", "test-types"]
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "test-types"
+          ]
         }
       },
       "response": []
@@ -95,8 +116,13 @@
         "header": [],
         "url": {
           "raw": "{{baseUrl}}/api/test-types",
-          "host": ["{{baseUrl}}"],
-          "path": ["api", "test-types"]
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "test-types"
+          ]
         }
       },
       "response": []
@@ -108,7 +134,7 @@
         "header": [],
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"medicalRecordNumber\": \"NHC001\",\n  \"fullName\": \"Juan Pérez García\",\n  \"birthDate\": \"1958-03-14\"\n}",
+          "raw": "{\r\n  \"medicalRecordNumber\": \"NHC001\",\r\n  \"fullName\": \"Juan Pérez García\",\r\n  \"birthDate\": \"1958-03-14\"\r\n}",
           "options": {
             "raw": {
               "language": "json"
@@ -117,8 +143,13 @@
         },
         "url": {
           "raw": "{{baseUrl}}/api/patients",
-          "host": ["{{baseUrl}}"],
-          "path": ["api", "patients"]
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "patients"
+          ]
         }
       },
       "response": []
@@ -130,8 +161,13 @@
         "header": [],
         "url": {
           "raw": "{{baseUrl}}/api/patients",
-          "host": ["{{baseUrl}}"],
-          "path": ["api", "patients"]
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "patients"
+          ]
         }
       },
       "response": []
@@ -143,7 +179,7 @@
         "header": [],
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"patientId\": 1,\n  \"testTypeId\": 1,\n  \"value\": 7.2,\n  \"measuredAt\": \"2026-08-13T10:00:00\"\n}",
+          "raw": "{\r\n  \"patientId\": 1,\r\n  \"testTypeId\": 1,\r\n  \"value\": 7.2,\r\n  \"measuredAt\": \"2026-08-13T10:00:00\"\r\n}",
           "options": {
             "raw": {
               "language": "json"
@@ -152,8 +188,13 @@
         },
         "url": {
           "raw": "{{baseUrl}}/api/lab-results",
-          "host": ["{{baseUrl}}"],
-          "path": ["api", "lab-results"]
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "lab-results"
+          ]
         }
       },
       "response": []
@@ -165,7 +206,7 @@
         "header": [],
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"patientId\": 1,\n  \"testTypeId\": 1,\n  \"value\": 4.2,\n  \"measuredAt\": \"2026-08-13T10:00:00\"\n}",
+          "raw": "{\r\n  \"patientId\": 1,\r\n  \"testTypeId\": 1,\r\n  \"value\": 4.2,\r\n  \"measuredAt\": \"2026-08-13T10:00:00\"\r\n}",
           "options": {
             "raw": {
               "language": "json"
@@ -174,21 +215,45 @@
         },
         "url": {
           "raw": "{{baseUrl}}/api/lab-results",
-          "host": ["{{baseUrl}}"],
-          "path": ["api", "lab-results"]
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "lab-results"
+          ]
         }
       },
       "response": []
     },
     {
       "name": "Histórico del paciente",
+      "protocolProfileBehavior": {
+        "disableBodyPruning": true
+      },
       "request": {
         "method": "GET",
         "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
         "url": {
           "raw": "{{baseUrl}}/api/lab-results/patient/1",
-          "host": ["{{baseUrl}}"],
-          "path": ["api", "lab-results", "patient", "1"]
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "lab-results",
+            "patient",
+            "1"
+          ]
         }
       },
       "response": []
@@ -196,12 +261,21 @@
     {
       "name": "Alertas pendientes",
       "request": {
+        "auth": {
+          "type": "noauth"
+        },
         "method": "GET",
         "header": [],
         "url": {
           "raw": "{{baseUrl}}/api/alerts/pending",
-          "host": ["{{baseUrl}}"],
-          "path": ["api", "alerts", "pending"]
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "alerts",
+            "pending"
+          ]
         }
       },
       "response": []
@@ -213,8 +287,15 @@
         "header": [],
         "url": {
           "raw": "{{baseUrl}}/api/alerts/1/status?status=REVIEWED",
-          "host": ["{{baseUrl}}"],
-          "path": ["api", "alerts", "1", "status"],
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "alerts",
+            "1",
+            "status"
+          ],
           "query": [
             {
               "key": "status",
@@ -222,6 +303,22 @@
             }
           ]
         }
+      },
+      "response": []
+    },
+    {
+      "name": "Quién soy",
+      "request": {
+        "method": "GET",
+        "header": []
+      },
+      "response": []
+    },
+    {
+      "name": "Alertas revisadas",
+      "request": {
+        "method": "GET",
+        "header": []
       },
       "response": []
     }
@@ -236,10 +333,34 @@
       }
     ]
   },
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "packages": {},
+        "requests": {},
+        "exec": [
+          ""
+        ]
+      }
+    },
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "packages": {},
+        "requests": {},
+        "exec": [
+          ""
+        ]
+      }
+    }
+  ],
   "variable": [
     {
       "key": "baseUrl",
-      "value": "http://localhost:8080"
+      "value": ""
     },
     {
       "key": "token",

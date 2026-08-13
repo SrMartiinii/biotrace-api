@@ -3,6 +3,7 @@ package com.biotrace.api.controller;
 import com.biotrace.api.dto.AuthResponse;
 import com.biotrace.api.dto.LoginRequest;
 import com.biotrace.api.dto.RegisterRequest;
+import com.biotrace.api.exception.DuplicateResourceException;
 import com.biotrace.api.model.User;
 import com.biotrace.api.repository.UserRepository;
 import com.biotrace.api.security.CustomUserDetailsService;
@@ -12,12 +13,13 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.*;
 
 /**
- * Endpoints de autenticación: registro y login.
- * Son las únicas rutas públicas de la API.
+ * Endpoints de autenticación: registro, login y consulta del usuario actual.
  */
 @RestController
 @RequestMapping("/api/auth")
@@ -37,13 +39,14 @@ public class AuthController {
     @ResponseStatus(HttpStatus.CREATED)
     public AuthResponse register(@Valid @RequestBody RegisterRequest request) {
 
+        // 409 Conflict: el recurso ya existe, no es que no se encuentre
         if (userRepository.existsByUsername(request.username())) {
-            throw new IllegalArgumentException("El usuario ya existe: " + request.username());
+            throw new DuplicateResourceException("El usuario ya existe: " + request.username());
         }
 
         User user = new User();
         user.setUsername(request.username());
-        // Nunca la contraseña en claro: se guarda el hash
+        // Nunca la contraseña en claro: se guarda el hash BCrypt
         user.setPassword(passwordEncoder.encode(request.password()));
         user.setFullName(request.fullName());
         user.setRole(request.role());
@@ -74,5 +77,24 @@ public class AuthController {
                 userDetailsService.loadUserByUsername(user.getUsername()));
 
         return new AuthResponse(token, user.getUsername(), user.getFullName(), user.getRole());
+    }
+
+    /**
+     * GET /api/auth/me — datos del usuario autenticado.
+     *
+     * El frontend lo necesita al recargar la página: tiene el token guardado,
+     * pero no el nombre ni el rol, que solo venían en la respuesta del login.
+     *
+     * @AuthenticationPrincipal inyecta el usuario que el filtro JWT ya
+     * colocó en el contexto de seguridad. Si la petición llegó hasta aquí,
+     * está autenticada.
+     */
+    @GetMapping("/me")
+    public AuthResponse me(@AuthenticationPrincipal UserDetails principal) {
+        User user = userRepository.findByUsername(principal.getUsername())
+                .orElseThrow(() -> new IllegalArgumentException("Usuario no encontrado"));
+
+        // Sin token: el cliente ya tiene el suyo, solo pregunta quién es
+        return new AuthResponse(null, user.getUsername(), user.getFullName(), user.getRole());
     }
 }

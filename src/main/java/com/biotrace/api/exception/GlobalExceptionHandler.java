@@ -2,6 +2,7 @@ package com.biotrace.api.exception;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.AuthenticationException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -33,6 +34,19 @@ public class GlobalExceptionHandler {
     }
 
     /**
+     * Recurso duplicado: 409 Conflict, no 404.
+     * El recurso no es que no se encuentre, es que ya existe.
+     */
+    @ExceptionHandler(DuplicateResourceException.class)
+    public ResponseEntity<Map<String, Object>> handleDuplicate(DuplicateResourceException ex) {
+        Map<String, Object> body = new HashMap<>();
+        body.put("timestamp", LocalDateTime.now());
+        body.put("status", HttpStatus.CONFLICT.value());
+        body.put("message", ex.getMessage());
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(body);
+    }
+
+    /**
      * Se lanza cuando falla una validación de @Valid.
      * Devuelve 400 con el detalle de qué campo falló y por qué.
      */
@@ -50,6 +64,25 @@ public class GlobalExceptionHandler {
         body.put("errors", errors);
         return ResponseEntity.badRequest().body(body);
     }
+
+    /**
+     * Credenciales incorrectas en el login: 401, no 500.
+     *
+     * Sin este handler, el @ExceptionHandler(Exception.class) de abajo
+     * captura la BadCredentialsException y la convierte en error interno.
+     *
+     * El mensaje es deliberadamente genérico: distinguir entre "usuario
+     * no existe" y "contraseña incorrecta" permitiría enumerar usuarios válidos.
+     */
+    @ExceptionHandler(AuthenticationException.class)
+    public ResponseEntity<Map<String, Object>> handleAuthentication(AuthenticationException ex) {
+        Map<String, Object> body = new HashMap<>();
+        body.put("timestamp", LocalDateTime.now());
+        body.put("status", HttpStatus.UNAUTHORIZED.value());
+        body.put("message", "Usuario o contraseña incorrectos");
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(body);
+    }
+
     /**
      * Red de seguridad: cualquier excepción no contemplada arriba.
      *

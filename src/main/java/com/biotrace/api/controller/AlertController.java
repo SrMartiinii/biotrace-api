@@ -29,6 +29,16 @@ public class AlertController {
     }
 
     /**
+     * GET /api/alerts/reviewed — histórico de alertas ya atendidas.
+     */
+    @GetMapping("/reviewed")
+    public List<AlertResponse> findReviewed() {
+        return alertService.findReviewed().stream()
+                .map(AlertResponse::from)
+                .toList();
+    }
+
+    /**
      * PATCH /api/alerts/{id}/status — marca una alerta como revisada o descartada.
      *
      * PATCH y no PUT porque solo se modifica un campo, no el recurso entero.

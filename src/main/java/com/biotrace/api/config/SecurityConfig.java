@@ -6,6 +6,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -15,6 +16,11 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import org.springframework.web.cors.CorsConfiguration;
+import org.springframework.web.cors.CorsConfigurationSource;
+import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
+
+import java.util.List;
 
 /**
  * Configuración de seguridad de la API.
@@ -34,8 +40,14 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http
+            // Habilita CORS usando el bean corsConfigurationSource de abajo
+            .cors(Customizer.withDefaults())
+
+            // CSRF protege formularios con sesión y cookies. En una API stateless
+            // con JWT no aporta nada y rompería todas las peticiones.
             .csrf(csrf -> csrf.disable())
 
+            // Sin sesiones de servidor: cada petición se autentica por su token
             .sessionManagement(session ->
                     session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
 
@@ -43,11 +55,16 @@ public class SecurityConfig {
             .exceptionHandling(ex -> ex.authenticationEntryPoint(jwtAuthenticationEntryPoint))
 
             .authorizeHttpRequests(auth -> auth
-                    .requestMatchers("/api/auth/**").permitAll()
+                    // Solo login y registro son públicos. /api/auth/me requiere token
+                    .requestMatchers("/api/auth/login", "/api/auth/register").permitAll()
+
+                    // Configurar rangos de referencia solo lo hace un ADMIN
                     .requestMatchers("/api/test-types/**").hasRole("ADMIN")
+
                     .anyRequest().authenticated()
             )
 
+            // Nuestro filtro se ejecuta ANTES del de usuario/contraseña
             .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
 
         return http.build();
@@ -71,5 +88,31 @@ public class SecurityConfig {
     public AuthenticationManager authenticationManager(AuthenticationConfiguration config)
             throws Exception {
         return config.getAuthenticationManager();
+    }
+
+    /**
+     * Configuración CORS: permite que el frontend, servido desde otro origen
+     * (otro puerto), pueda llamar a la API.
+     *
+     * Sin esto el navegador bloquea las peticiones antes de que salgan —
+     * es una restricción del navegador, no del servidor. Postman no la aplica,
+     * por eso funciona ahí y falla desde React.
+     */
+    @Bean
+    public CorsConfigurationSource corsConfigurationSource() {
+        CorsConfiguration config = new CorsConfiguration();
+
+        // Orígenes permitidos. Vite usa 5173 por defecto.
+        // En producción se sustituye por el dominio real, nunca "*"
+        config.setAllowedOrigins(List.of("http://localhost:5173", "http://localhost:3000"));
+        config.setAllowedMethods(List.of("GET", "POST", "PATCH", "PUT", "DELETE", "OPTIONS"));
+        config.setAllowedHeaders(List.of("*"));
+
+        // Permite que el navegador lea la cabecera Authorization en las respuestas
+        config.setExposedHeaders(List.of("Authorization"));
+
+        UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
+        source.registerCorsConfiguration("/api/**", config);
+        return source;
     }
 }
