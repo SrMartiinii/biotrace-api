@@ -1,5 +1,8 @@
 package com.biotrace.api.controller;
 
+import com.biotrace.api.security.RegistrationPolicy;
+import org.springframework.security.core.context.SecurityContextHolder;
+
 import com.biotrace.api.dto.AuthResponse;
 import com.biotrace.api.dto.LoginRequest;
 import com.biotrace.api.dto.RegisterRequest;
@@ -49,7 +52,9 @@ public class AuthController {
         // Nunca la contraseña en claro: se guarda el hash BCrypt
         user.setPassword(passwordEncoder.encode(request.password()));
         user.setFullName(request.fullName());
-        user.setRole(request.role());
+        // El rol no se toma tal cual del body: ver RegistrationPolicy
+        user.setRole(RegistrationPolicy.resolveRole(
+                request.role(), SecurityContextHolder.getContext().getAuthentication()));
 
         userRepository.save(user);
 
