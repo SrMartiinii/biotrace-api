@@ -3,6 +3,7 @@ package com.biotrace.api.config;
 import com.biotrace.api.security.JwtAuthenticationEntryPoint;
 import com.biotrace.api.security.JwtAuthenticationFilter;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -99,12 +100,14 @@ public class SecurityConfig {
      * por eso funciona ahí y falla desde React.
      */
     @Bean
-    public CorsConfigurationSource corsConfigurationSource() {
+    public CorsConfigurationSource corsConfigurationSource(
+            @Value("${biotrace.cors.allowed-origins}") String[] allowedOrigins) {
         CorsConfiguration config = new CorsConfiguration();
 
-        // Orígenes permitidos. Vite usa 5173 por defecto.
-        // En producción se sustituye por el dominio real, nunca "*"
-        config.setAllowedOrigins(List.of("http://localhost:5173", "http://localhost:3000"));
+        // Orígenes permitidos: vienen de biotrace.cors.allowed-origins
+        // (variable CORS_ORIGINS). En local, los puertos de Vite; en producción,
+        // el dominio real del frontend. Nunca "*"
+        config.setAllowedOrigins(List.of(allowedOrigins));
         config.setAllowedMethods(List.of("GET", "POST", "PATCH", "PUT", "DELETE", "OPTIONS"));
         config.setAllowedHeaders(List.of("*"));
 
